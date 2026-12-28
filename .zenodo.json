@@ -1,0 +1,32 @@
+{
+  "title": "Table-Version Mismatch and Asymmetric Overlap Clamping in the Detrended GALAH DR4 Catalog (Kos et al. 2025)",
+  "upload_type": "software",
+  "description": "Standalone reproducibility package, archival data slices, publication figure, and RNAAS LaTeX manuscript documenting two reproducible discrepancies in the VizieR detrended GALAH DR4 catalog (J/A+A/703/A104/catalog; Kos et al. 2025, A&A 703, A104).",
+  "creators": [
+    {
+      "name": "Boiko, Andrii",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "GALAH DR4",
+    "VizieR",
+    "A&A 703 A104",
+    "chemical abundances",
+    "B-spline detrending",
+    "reproducibility"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1051/0004-6361/202554112",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.26093/cds/vizier.37030104",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}

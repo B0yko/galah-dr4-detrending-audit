@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+OUTREACH_DRAFTS.md
+SUBMISSION_AND_DEFENSE.md

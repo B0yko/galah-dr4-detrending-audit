@@ -1,0 +1,63 @@
+%% Research Note of the AAS (AASTeX v7.0.1)
+%% Compliant with RNAAS limits: no line numbers, <= 150-word abstract,
+%% <= 1,000 words total (below the 1,500-word AAS ceiling), and 1 figure only.
+\documentclass[twocolumn]{aastex701}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\shorttitle{Detrending Audit of GALAH DR4 (Kos et al. 2025)}
+\shortauthors{Boiko}
+
+\begin{document}
+
+\title{Table-Version Mismatch and Asymmetric Overlap Clamping in the Detrended GALAH DR4 Catalog (Kos et al. 2025)}
+
+%% Update ORCID, affiliation, and email before submission.
+\author[gname=Andrii,sname=Boiko]{Andrii Boiko}
+\affiliation{Independent Researcher}
+\email{your.email@example.com}
+
+\begin{abstract}
+I audit the VizieR detrended GALAH DR4 catalog (\texttt{J/A+A/703/A104/catalog}; 917,588 stars) from \citet{Kos2025} against original GALAH DR4 (\texttt{J/other/PASA/42.51/allstar}) and the B-spline tables in A\&A 703, A104 and \texttt{arXiv:2501.06140v2}. First, all 55 printed B-spline rows differ from the curves applied to VizieR, which instead match 55 commented-out rows in the \texttt{arXiv:2501.06140v2} \LaTeX\ source to $\le 4.9\times 10^{-4}$~dex across all 28 tested elements, while printed-table discrepancies reach $1.44$~dex in [Sr/Fe] and $0.89$~dex in [Rb/Fe]. Second, in the dwarf--giant overlap regime (\texttt{detModel=2}), out-of-range evaluations obey $0.5\,(S_{\rm dwarf}\mathbf{1}_{\rm in} + S_{\rm giant,clamped})$ to $\le 2\times 10^{-5}$~dex across all 7 affected elements, producing a $-0.195$~dex step at $5588$~K and a flat $+0.946$~dex subtraction in 726 unflagged [Rb/Fe] overlap stars.
+\end{abstract}
+
+\keywords{Catalogs (205) --- Chemical abundances (224) --- Sky surveys (1464) --- Astronomy data analysis (1858)}
+
+\section{Introduction}
+\citet{Kos2025} derived empirical $T_{\rm eff}$-dependent cubic B-spline abundance corrections for GALAH DR4 \citep{Buder2025} using 58 star clusters and released a detrended catalog on VizieR \citep{Kos2025VizieR}. Because users may adopt the VizieR table directly or apply the printed Appendix B-spline coefficients to original GALAH DR4 \citep{Buder2025VizieR}, exact agreement between the published tables, the archive, and boundary handling in the dwarf--giant overlap zone (\texttt{detModel=2}) is essential.
+
+\section{Published Tables vs.\ Released VizieR Catalog}
+Inspection of the Version of Record PDF of A\&A 703, A104 confirms that all 55 printed B-spline rows (24 dwarf, 31 giant) match the active tables in \texttt{arXiv:2501.06140v2} (55/55 leading coefficients match; 0/55 match a separate block of 55 commented-out rows in the same \LaTeX\ source). Comparing unflagged (\texttt{flag=0}) original GALAH DR4 abundances against \texttt{J/A+A/703/A104/catalog} on a matched 17,745-star slice (GALAH prefixes 18--19) across all 28 overlapping elements shows that VizieR was generated exclusively from the commented-out family (Figure~\ref{fig:audit}, Panel~A).
+
+Across all 28 elements, the commented-out splines (with clamped triple end knots) recover the VizieR subtractions $\Delta = \mathrm{DR4} - \mathrm{VizieR}$ to $\le 4.9\times 10^{-4}$~dex, whereas the published A\&A tables diverge by up to $1.4383$~dex in [Sr/Fe] (median $0.0396$~dex, $N=2{,}981$), $0.8906$~dex in [Rb/Fe] (median $0.0184$~dex, $N=4{,}650$), $0.5811$~dex in [Ru/Fe], $0.5734$~dex in [Mo/Fe], $0.1616$~dex in [Sm/Fe], $0.1290$~dex in [O/Fe], and $0.1055$~dex in [Zr/Fe].
+
+This mismatch alters scientific selections. Across 156,292 common unflagged [Rb/Fe] stars outside prefixes 18--19, applying the published A\&A tables instead of VizieR replaces 5,348 of 7,814 stars in the upper 5\% [Rb/Fe] tail, shifting the dwarf count from 869 to 6,160. For example, GALAH 140114003701043 (Gaia DR3 5295465088495676288; $T_{\rm eff}=4712.17$~K, $\log g=4.656$, dwarf) has original $\mathrm{[Rb/Fe]}=+0.5786$~dex, VizieR $+0.2833$~dex, and published-table value $+1.1459$~dex, moving in opposite directions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figure1_galah_dr4_audit.pdf}
+\caption{Audit of \texttt{J/A+A/703/A104/catalog} against GALAH DR4 and published A\&A 703, A104 tables. \textbf{Panel A:} Median (squares) and maximum (circles) absolute discrepancies between VizieR and the published A\&A B-spline tables across 28 elements ($N=17{,}745$ matched unflagged stars), versus maximum residuals against the commented-out \texttt{arXiv:2501.06140v2} \LaTeX\ rows (triangles, all $\le 4.9\times 10^{-4}$~dex). \textbf{Panel B:} Observed [Rb/Fe] subtractions $\mathrm{DR4}-\mathrm{VizieR}$ for unflagged overlap stars (\texttt{detModel=2}), showing the $-0.195$~dex step at $T_{\max,d}=5588.0$~K and the flat $+0.946$~dex offset across 726 stars hotter than $5588$~K reproduced by the asymmetric clamping rule. Plot formatting was refined with AI-assisted Python coding under author verification against primary VizieR data.\label{fig:audit}}
+\end{figure*}
+
+\section{Asymmetric Boundary Clamping in Overlap Stars}
+In the dwarf--giant overlap zone (\texttt{detModel=2}, $T_{\rm eff}<6300$~K), \citet{Kos2025} average the dwarf and giant splines. However, when $T_{\rm eff}$ exceeds the upper knot of one or both splines in VizieR, the dwarf term drops to zero while the giant term clamps to its terminal boundary coefficient:
+\begin{align}
+\Delta_{\rm overlap}(T_{\rm eff}) = \tfrac{1}{2}\Big(&S_{\rm dwarf}(T_{\rm eff})\,\mathbf{1}_{T_{\rm eff}\in[T_{\min,d},T_{\max,d}]} \nonumber\\
+&+ S_{\rm giant}\big(\mathrm{clip}(T_{\rm eff},T_{\min,g},T_{\max,g})\big)\Big).
+\end{align}
+This rule matches all 7 elements with out-of-range unflagged overlap stars in the 28-element slice ([Al/Fe], [Co/Fe], [Cu/Fe], [Nd/Fe], [Rb/Fe], [Sr/Fe], [V/Fe]) to $\le 2\times 10^{-5}$~dex.
+
+For [Rb/Fe] ($T_{\max,d}=5588.0$~K, $T_{\max,g}=5573.6$~K; Figure~\ref{fig:audit}, Panel~B), dropping $S_{\rm dwarf}$ to zero while clamping $S_{\rm giant}$ at $+1.891951$~dex creates a $-0.195$~dex step at $5588.0$~K (e.g., GALAH 170506004401093 at $5587.93$~K vs.\ 200927002601059 at $5588.00$~K) and subtracts a constant $+0.945975$--$0.945976$~dex from 726 unflagged overlap stars hotter than $5588$~K (e.g., GALAH 140116003701107 at $5621.25$~K). Consequently, 517 of these 726 stars enter the bottom 5\% [Rb/Fe] tail (vs.\ 1 in original DR4). For [Sr/Fe] ($T_{\max,d}=5175.8$~K, $T_{\max,g}=5299.9$~K), overlap stars above $5299.9$~K receive a constant $-0.102358$~dex subtraction; for [Al/Fe], [Co/Fe], [Cu/Fe], [Nd/Fe], and [V/Fe] ($T_{\max,g}=6291.6$~K), overlap stars in $6291.6<T_{\rm eff}<6300$~K show $0.021$--$0.067$~dex offsets.
+
+\section{Recommendations}
+Users of \texttt{J/A+A/703/A104/catalog} should not mix the printed A\&A 703, A104 Appendix tables with the VizieR catalog, and should filter or re-evaluate \texttt{detModel=2} stars above each element's commented upper knot (notably [Rb/Fe] at $T_{\rm eff}>5573.6$~K and [Sr/Fe] at $T_{\rm eff}>5175.8$~K). An erratum or synchronized VizieR update with consistent overlap boundary flags would resolve both artifacts. Reproducibility code and data slices are archived on GitHub/Zenodo (DOI to be inserted upon release).
+
+\begin{acknowledgments}
+This work uses public data from GALAH DR4 and the VizieR catalogue access tool (CDS, Strasbourg, France). Per AAS Journals policy, I disclose that LLM coding assistants were used under my supervision for script packaging, figure formatting, and manuscript editing; I independently verified all scientific claims, numerical results, and references against primary archival sources.
+\end{acknowledgments}
+
+\bibliographystyle{aasjournalv7}
+\bibliography{refs}
+
+\end{document}
