@@ -1,5 +1,7 @@
 # GALAH DR4 Detrending Audit (Kos et al. 2025, A&A 703, A104)
 
+[[https://zenodo.org/badge/DOI/10.5281/zenodo.25721216.svg]](https://doi.org/10.5281/zenodo.25721216)
+
 Standalone reproducibility package, figure generator, and *Research Notes of the AAS* (RNAAS) manuscript documenting two reproducible discrepancies in the detrended GALAH DR4 VizieR catalog (`J/A+A/703/A104/catalog`; 917,588 stars) relative to original GALAH DR4 (`J/other/PASA/42.51/allstar`; Buder et al. 2025) and the published Version of Record (`A&A 703, A104`, `doi:10.1051/0004-6361/202554112`; `arXiv:2501.06140v2`).
 
 ## Key Findings

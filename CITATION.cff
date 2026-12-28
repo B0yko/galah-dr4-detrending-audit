@@ -6,6 +6,7 @@ authors:
   - family-names: Boiko
     given-names: Andrii
 version: "1.0.0"
+doi: "10.5281/zenodo.25721216"
 date-released: "2026-12-28"
 license: MIT
 repository-code: "https://github.com/B0yko/galah-dr4-detrending-audit"
