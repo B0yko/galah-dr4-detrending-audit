@@ -27,6 +27,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+PDF_TEXT = 'kos2025_aa703_a104_extracted.txt'
+# Exact input bytes from 9eeb660, including gzip headers and original line endings.
+INPUT_SHA256 = {
+    'versions.json': 'ef6ba58af2d8eed7281081fabc56e4c78f88ccb0858237f2ef7c82840e34bfc8',
+    'original.json.gz': 'de46cb0951777f90e6ee861c06ea0a65f1a435c10750708c0d0403c93e8aeddb',
+    'revised.json.gz': 'd1cebdc3f17a8208e8075ebe27d43151ab3bd42931a345d9a030c10f0ec451b8',
+    'rubidium.json.gz': '4a5e4c75986a97e46b054a45bbe76451b03f90a97110aa15984ba14e4f8a1e99',
+    'kos2025_aa703_a104_extracted.txt': '156c6241bb14f17c080ac721d39de486f3f6bf8d81c951487eb6af19e06ff8a7',
+}
 
 
 def sha256(path: Path) -> str:
@@ -106,25 +115,43 @@ def regime(T, g):
     return 'dwarf'
 
 
+def verify_inputs(data_dir: Path, pdf_text: Path, *, checksums_only: bool):
+    """Check all five archival inputs before parsing any tables or expanding gzip files."""
+    for name, expected in INPUT_SHA256.items():
+        path = pdf_text if name == PDF_TEXT else data_dir / name
+        if not path.is_file():
+            sys.exit(f'Missing required file: {path}')
+        try:
+            actual = sha256(path)
+        except OSError as exc:
+            sys.exit(f'Cannot read {path}: {exc}')
+        if actual != expected:
+            sys.exit(f'SHA-256 mismatch for {path}: expected {expected}, got {actual}')
+        if checksums_only or name != PDF_TEXT:
+            print(f'SHA-256 {name:18s}: {actual}')
+
+
 def main():
     ap = argparse.ArgumentParser(description='Reproduce the GALAH DR4 / Kos et al. (2025) detrending audit.')
     ap.add_argument('--data-dir', type=Path, default=ROOT / 'data')
-    ap.add_argument('--pdf-text', type=Path, default=ROOT / 'kos2025_aa703_a104_extracted.txt')
+    ap.add_argument('--pdf-text', type=Path, default=ROOT / PDF_TEXT)
+    ap.add_argument('--checksums-only', action='store_true',
+                    help='verify the five inputs without running the scientific assertions')
     args = ap.parse_args()
+    if not __debug__:
+        ap.error('Assertions are disabled. Run without -O, -OO or PYTHONOPTIMIZE.')
 
     d = args.data_dir
-    for fn in ('versions.json', 'original.json.gz', 'revised.json.gz', 'rubidium.json.gz'):
-        p = d / fn
-        if not p.exists():
-            sys.exit(f'Missing required file: {p}')
-        print(f'SHA-256 {fn:18s}: {sha256(p)}')
+    verify_inputs(d, args.pdf_text, checksums_only=args.checksums_only)
+    if args.checksums_only:
+        return
 
-    v = json.loads((d / 'versions.json').read_text())
+    v = json.loads((d / 'versions.json').read_text(encoding='utf-8'))
     act_d, act_g, com_d, com_g = parse_tables(v['rows'])
     assert len(act_d) == 24 and len(act_g) == 31 and len(com_d) == 24 and len(com_g) == 31
 
-    if args.pdf_text.exists():
-        txt = args.pdf_text.read_text(errors='replace')
+    with args.pdf_text.open(encoding='utf-8', errors='replace') as pdf:
+        txt = pdf.read()
         act_hits = com_hits = act_tot = com_tot = 0
         for _ln, row in v['rows']:
             s = row.strip()
@@ -145,9 +172,9 @@ def main():
         print(f'\n[1] Published A&A 703, A104 PDF vs TeX tables: active={act_hits}/{act_tot}, commented={com_hits}/{com_tot}')
         assert act_hits == 55 and com_hits == 0
 
-    with gzip.open(d / 'original.json.gz', 'rt') as f:
+    with gzip.open(d / 'original.json.gz', 'rt', encoding='utf-8') as f:
         orig = json.load(f)
-    with gzip.open(d / 'revised.json.gz', 'rt') as f:
+    with gzip.open(d / 'revised.json.gz', 'rt', encoding='utf-8') as f:
         rev = json.load(f)
 
     oh, rh = orig['header'][1:], rev['header'][1:]
@@ -224,7 +251,7 @@ def main():
     assert oob_els == 7
 
     # [4] Full-catalog [Rb/Fe] selection impact (outside prefixes 18-19)
-    with gzip.open(d / 'rubidium.json.gz', 'rt') as f:
+    with gzip.open(d / 'rubidium.json.gz', 'rt', encoding='utf-8') as f:
         rb = json.load(f)
     rb_data = rb['data']
     assert len(rb_data) == 158772

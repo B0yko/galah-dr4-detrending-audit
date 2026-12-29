@@ -1,0 +1,6 @@
+# Preserve byte-for-byte inputs, including on checkouts with autocrlf enabled.
+/data/versions.json -text
+/kos2025_aa703_a104_extracted.txt -text
+*.gz binary
+*.pdf binary
+*.png binary

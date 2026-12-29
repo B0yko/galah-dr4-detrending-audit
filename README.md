@@ -1,6 +1,6 @@
 # GALAH DR4 Detrending Audit (Kos et al. 2025, A&A 703, A104)
 
-[[https://zenodo.org/badge/DOI/10.5281/zenodo.25721216.svg]](https://doi.org/10.5281/zenodo.25721216)
+[Zenodo: 10.5281/zenodo.25721216](https://doi.org/10.5281/zenodo.25721216) · [Citation metadata](CITATION.cff)
 
 Standalone reproducibility package, figure generator, and *Research Notes of the AAS* (RNAAS) manuscript documenting two reproducible discrepancies in the detrended GALAH DR4 VizieR catalog (`J/A+A/703/A104/catalog`; 917,588 stars) relative to original GALAH DR4 (`J/other/PASA/42.51/allstar`; Buder et al. 2025) and the published Version of Record (`A&A 703, A104`, `doi:10.1051/0004-6361/202554112`; `arXiv:2501.06140v2`).
 
@@ -14,6 +14,25 @@ Standalone reproducibility package, figure generator, and *Research Notes of the
 ```bash
 python3 verify_audit.py
 ```
+
+Run from the repository root with a non-optimized Python interpreter. The verifier
+checks the five bundled files before parsing them, runs sections [1] through [4]
+and ends with `ALL ASSERTIONS PASSED.` Missing files, checksum mismatches and
+disabled assertions are errors. No catalog download or plotting package is needed.
+
+```bash
+python3 verify_audit.py --checksums-only
+python3 -m unittest discover -s tests -v
+```
+
+The first command checks file integrity only. The second runs the packaging and
+failure-path tests. Neither substitutes for the full audit. CI also runs the
+full command from an unpacked Git archive on Python 3.12 and 3.15.
+
+`--data-dir` and `--pdf-text` select copies of the original files. The expected
+SHA-256 values come from commit `9eeb660` and cover the exact compressed bytes
+and line endings. Recompressing a slice can change its digest without changing
+the underlying rows.
 
 All archival slices (`data/versions.json`, `data/original.json.gz`, `data/revised.json.gz`, `data/rubidium.json.gz`) and the extracted Version of Record PDF text (`kos2025_aa703_a104_extracted.txt`) are bundled with SHA-256 verification. Provenance URLs for reproducing the slices directly from VizieR (`J/other/PASA/42.51/allstar` and `J/A+A/703/A104/catalog`) and `arXiv:2501.06140v2` are embedded in `data/rubidium.json.gz` (`receipts`).
 
